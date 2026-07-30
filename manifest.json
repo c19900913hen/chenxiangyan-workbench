@@ -1,0 +1,16 @@
+{
+  "name": "陈翔雁的工作台",
+  "short_name": "翔雁工作台",
+  "description": "陈翔雁的个人工作台 - 待办、财务、减脂、签到、经期管理",
+  "id": "/chenxiangyan/",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf4fa",
+  "theme_color": "#8db8d8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "scope": "./"
+}
