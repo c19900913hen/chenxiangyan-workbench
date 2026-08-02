@@ -300,7 +300,15 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
         </div>
 
         <div class="card">
-          <div class="card-header"><span class="card-title">📋 最近交易</span></div>
+          <div class="card-header">
+            <span class="card-title">📋 交易记录</span>
+            <select class="select" id="finMonthFilter" onchange="renderFinanceList()" style="font-size:11px;padding:4px 6px;">
+              <option value="thisMonth">本月</option>
+              <option value="lastMonth">上月</option>
+              <option value="all">全部</option>
+            </select>
+          </div>
+          <div id="financeStats" style="display:flex;gap:8px;margin-bottom:10px;font-size:11px;color:var(--text-secondary);"></div>
           <div id="financeList"><div class="empty"><div class="empty-icon">📝</div><div class="empty-text">还没有记录</div></div></div>
         </div>
       </div>
@@ -622,11 +630,29 @@ document.getElementById('finType').addEventListener('change',function(){
   }
 });
 function deleteFinance(id){D.finances=D.finances.filter(f=>f.id!==id);sd(D);updateFinanceStats();renderFinanceList();renderCategoryChart();toast('已删除');}
+function getFilteredFinances(){
+  const filter=document.getElementById('finMonthFilter')?document.getElementById('finMonthFilter').value:'thisMonth';
+  if(filter==='all')return D.finances;
+  const n=now();
+  if(filter==='thisMonth'){const m=n.toISOString().slice(0,7);return D.finances.filter(f=>f.date&&f.date.startsWith(m));}
+  if(filter==='lastMonth'){const d=new Date(n.getFullYear(),n.getMonth()-1,1);const m=d.toISOString().slice(0,7);return D.finances.filter(f=>f.date&&f.date.startsWith(m));}
+  return D.finances;
+}
 function renderFinanceList(){
-  const recent=D.finances.slice(0,15);
+  const filter=document.getElementById('finMonthFilter')?document.getElementById('finMonthFilter').value:'thisMonth';
+  const filtered=getFilteredFinances();
   const c=document.getElementById('financeList');
-  if(recent.length===0){c.innerHTML='<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">还没有记录</div></div>';return;}
-  c.innerHTML=recent.map(f=>`
+  const stats=document.getElementById('financeStats');
+  // 统计
+  let inc=0,exp=0;
+  filtered.forEach(f=>{if(f.type==='income')inc+=f.amount;else exp+=f.amount;});
+  const label={thisMonth:'本月',lastMonth:'上月',all:'全部'}[filter];
+  stats.innerHTML=`<span>📊 ${label}：收入 ¥${inc.toFixed(2)} · 支出 ¥${exp.toFixed(2)} · 余额 ¥${(inc-exp).toFixed(2)}</span>`;
+  if(filtered.length===0){
+    c.innerHTML=`<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">${label}暂无记录</div></div>`;
+    return;
+  }
+  c.innerHTML=filtered.map(f=>`
     <div class="list-item">
       <div class="list-item-left">
         <div class="list-icon ${f.type==='income'?'income-bg':'expense-bg'}">${catIcons[f.category]||'📌'}</div>
